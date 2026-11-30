@@ -13,7 +13,8 @@ const LINKS = {
   repo: REPO,
   index: REPO + '/blob/main/index.html',
   sums: REPO + '/blob/main/SHA256SUMS',
-  howto: REPO + '#check-the-file',     // README: hashing the file and the Sigstore attestation
+  // README section on hashing the file and the Sigstore attestation, in the page's language.
+  howto: { en: REPO + '#check-the-file', ru: REPO + '/blob/main/README.ru.md#проверка-файла' },
 };
 
 const T = {
@@ -120,7 +121,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Escaped text with its [text](key) links turned into links from LINKS.
 const rich = s => esc(s).replace(/\[([^\]]+)\]\((\w+)\)/g, (m, text, key) =>
-  LINKS[key] ? `<a href="${LINKS[key]}" target="_blank" rel="noopener noreferrer">${text}</a>` : text);
+  LINKS[key] ? `<a href="${esc(LINKS[key][lang] || LINKS[key])}" target="_blank" rel="noopener noreferrer">${text}</a>` : text);
 
 function render() {
   const t = T[lang];

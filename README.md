@@ -1,5 +1,7 @@
 # Seed → zpub
 
+**English** · [Русский](README.ru.md)
+
 A single offline HTML page that turns a BIP39 seed phrase into the zpub of a BIP84 (native
 segwit) Bitcoin or Litecoin account, together with the account's first receiving addresses.
 

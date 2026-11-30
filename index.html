@@ -6,7 +6,7 @@
 <!-- The page may run its own inline script (by hash) and its own styles, and nothing else: no
      network request of any kind, no form submission, no frames. A seed phrase typed here cannot
      leave the page. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-axg8qBbAY3SyUyWmzJ0h1GZzMOs+yJ/taHqUUcHf0dc='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sCs5jCIFdF+fsdNUJQGQwWlYM6cdP8nq3cO+BMZbzZw='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Seed → zpub</title>
@@ -6170,8 +6170,8 @@ zoo`.split("\n"));
     repo: REPO,
     index: REPO + "/blob/main/index.html",
     sums: REPO + "/blob/main/SHA256SUMS",
-    howto: REPO + "#check-the-file"
-    // README: hashing the file and the Sigstore attestation
+    // README section on hashing the file and the Sigstore attestation, in the page's language.
+    howto: { en: REPO + "#check-the-file", ru: REPO + "/blob/main/README.ru.md#проверка-файла" }
   };
   var T = {
     ru: {
@@ -6274,7 +6274,7 @@ zoo`.split("\n"));
   var result = null;
   var $ = (s) => document.querySelector(s);
   var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  var rich = (s) => esc(s).replace(/\[([^\]]+)\]\((\w+)\)/g, (m, text, key) => LINKS[key] ? `<a href="${LINKS[key]}" target="_blank" rel="noopener noreferrer">${text}</a>` : text);
+  var rich = (s) => esc(s).replace(/\[([^\]]+)\]\((\w+)\)/g, (m, text, key) => LINKS[key] ? `<a href="${esc(LINKS[key][lang] || LINKS[key])}" target="_blank" rel="noopener noreferrer">${text}</a>` : text);
   function render() {
     const t = T[lang];
     document.documentElement.lang = lang;
