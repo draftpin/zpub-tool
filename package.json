@@ -1,0 +1,24 @@
+{
+  "name": "zpub-tool",
+  "version": "1.0.0",
+  "description": "An offline page that turns a BIP39 seed phrase into a BIP84 zpub for Bitcoin or Litecoin, to give a payment gateway without giving it the seed.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@scure/base": "2.4.0",
+    "@scure/bip32": "2.4.0",
+    "@scure/bip39": "2.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

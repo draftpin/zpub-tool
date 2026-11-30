@@ -1,2 +1,79 @@
-# zpub-tool
-Open-source tool for creating zpub from BTC / LTC address 
+# Seed → zpub
+
+A single offline HTML page that turns a BIP39 seed phrase into the **zpub** of a BIP84 (native
+segwit) Bitcoin or Litecoin account, together with the account's first receiving addresses.
+
+A zpub is what a non-custodial payment gateway needs to give every invoice an address of its
+own. It can see the account's addresses and balance but cannot spend. Some wallets, Trust Wallet
+among them, never show the zpub, only the phrase; this page fills that gap.
+
+## ⚠ Read this first
+
+- **A seed phrase is full access to your money.** Whoever sees it can take it. Never type it into a
+  website you do not control, never send it to anyone.
+- This page **cannot send anything anywhere**. Its Content-Security-Policy is
+  `default-src 'none'`: the browser refuses every network request it makes (fetch, images, forms,
+  frames, everything), and the only script allowed to run is its own inline one, pinned by hash.
+  Nothing is stored either: no cookies, no localStorage.
+- Even so, the safe way is **offline**: download the file, check its hash, turn the network off,
+  open the file from disk, close the tab when done. Use a hosted copy only if you trust whoever
+  hosts it - a page that looks the same can be swapped for one that is not.
+- The zpub you get is not a secret in the sense the phrase is, but it reveals every address and
+  the whole history of that account. Give it only to your own gateway.
+
+## Use
+
+1. Download [`index.html`](index.html) (the raw file) and [`SHA256SUMS`](SHA256SUMS).
+2. Check the hash:
+   ```bash
+   shasum -a 256 -c SHA256SUMS
+   ```
+3. Disconnect from the network and open `index.html` in a browser.
+4. Tick the acknowledgement, choose Bitcoin or Litecoin, paste the phrase, press **Get the zpub**.
+   The phrase is wiped from the field as soon as the key is derived.
+5. **Compare address #0 with your wallet's receiving address for that coin.** If they differ, the
+   phrase, passphrase or account number is not the one, and the zpub must not be used.
+6. Copy the zpub into the gateway, close the tab.
+
+What it derives: `m/84'/0'/account'` for Bitcoin, `m/84'/2'/account'` for Litecoin (account 0
+unless you change it), shown as a zpub (SLIP-132 version `0x04b24746`). Receiving addresses are
+`m/.../0/i`, P2WPKH (`bc1q...`, `ltc1q...`). An optional BIP39 passphrase is supported for wallets
+that use one; Trust Wallet does not.
+
+### Wallets that show only one address
+
+The gateway hands out addresses #1, #2 and on. Some wallets (Trust Wallet, for one) only show
+address #0. After the first payment, check that the money shows up in the wallet. If it does not,
+it is not lost: restore the same phrase in Electrum or Sparrow, which see every address of the
+account (raise their gap limit to 200 if many invoices went unpaid).
+
+## Build and verify
+
+The page is built from source by bundling `src/app.js` and the libraries it imports into one
+inline script in `src/page.html`:
+
+```bash
+npm ci
+```
+```bash
+npm test
+```
+```bash
+npm run build
+```
+
+The build is deterministic (exact versions, `package-lock.json`, no minification), so the
+`SHA256SUMS` it writes must match the committed one - which is how you know the committed
+`index.html` is this source and nothing else.
+
+All the cryptography comes from [`@scure/bip39`](https://github.com/paulmillr/scure-bip39),
+[`@scure/bip32`](https://github.com/paulmillr/scure-bip32),
+[`@scure/base`](https://github.com/paulmillr/scure-base) and
+[`@noble/hashes`](https://github.com/paulmillr/noble-hashes) (audited, no dependencies of their
+own); this project implements no primitive. The derivation lives in
+[`src/derive.js`](src/derive.js), the page in [`src/app.js`](src/app.js), and the tests check it
+against BIP84's own test vector.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
