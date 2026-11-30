@@ -47,6 +47,10 @@ source reproduces.
 
 ## Use
 
+`index.html` is the whole tool: the code and the libraries are built into it as one inline script,
+and it loads no other file. `src/` is only the source it is built from (see
+[Build and verify](#build-and-verify)).
+
 1. Download [`index.html`](index.html) (the raw file) and [`SHA256SUMS`](SHA256SUMS).
 2. Check the hash:
    ```bash
