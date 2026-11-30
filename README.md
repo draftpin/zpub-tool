@@ -7,6 +7,10 @@ A zpub is what a non-custodial payment gateway needs to give every invoice an ad
 own. It can see the account's addresses and balance but cannot spend. Some wallets, Trust Wallet
 among them, never show the zpub, only the phrase; this page fills that gap.
 
+**Online:** <https://draftpin.github.io/zpub-tool/> - the same `index.html`, served by GitHub
+Pages from this repository. Convenient, but read the warning below: for a phrase that guards real
+money, the downloaded file opened offline is the safer way.
+
 ## ⚠ Read this first
 
 - **A seed phrase is full access to your money.** Whoever sees it can take it. Never type it into a
@@ -73,6 +77,19 @@ All the cryptography comes from [`@scure/bip39`](https://github.com/paulmillr/sc
 own); this project implements no primitive. The derivation lives in
 [`src/derive.js`](src/derive.js), the page in [`src/app.js`](src/app.js), and the tests check it
 against BIP84's own test vector.
+
+## Donate
+
+If this saved you a trip through Electrum, a donation is welcome. Send only the coins listed for
+each network.
+
+| Network | Coins | Address |
+|---|---|---|
+| Bitcoin | BTC | `bc1qzj6fu9cc33pp0wt22sm3tn0xftxars5e5556k7` |
+| Litecoin | LTC | `ltc1q56myc4g2539rp0y0f02h23zhhfupcv3hvgyhac` |
+| Tron | TRX, USDT (TRC-20) | `TDWquSc4C3NxSk5EHzUvJ6xF1kNn2GCYGk` |
+| EVM: BNB Smart Chain, Polygon, Base, Arbitrum | BNB, POL, ETH, USDT, USDC | `0xc08351dFaf033B1b93158A6B4872D909720810a3` |
+| TON | TON, USDT (TON) | `UQCGDa4JVkembKHkwDQ28IITcVVbf-8WGNwnbegRbCrJRPqB` |
 
 ## License
 
