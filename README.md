@@ -52,19 +52,7 @@ and it loads no other file. `src/` is only the source it is built from (see
 [Build and verify](#build-and-verify)).
 
 1. Download [`index.html`](index.html) (the raw file) and [`SHA256SUMS`](SHA256SUMS).
-2. Check that the file's SHA-256 matches [`SHA256SUMS`](SHA256SUMS). Either open
-   <https://draftpin.github.io/zpub-tool/verify.html> and choose the file (it is hashed in the
-   browser and not uploaded anywhere), or use the system's own command and compare by eye:
-   - macOS: `shasum -a 256 index.html`
-   - Linux: `sha256sum index.html`
-   - Windows: `certutil -hashfile index.html SHA256`
-
-   With `SHA256SUMS` next to the file, `shasum -a 256 -c SHA256SUMS` (macOS) or
-   `sha256sum -c SHA256SUMS` (Linux) compares for you.
-
-   The check catches a swapped or damaged copy (from another site, a chat, a changed disk). The
-   verify page lives in this repository too, so it cannot catch the repository itself being
-   swapped. For that, rebuild from source (below) and compare.
+2. Check the file, as described in [Check the file](#check-the-file) below.
 3. Disconnect from the network and open `index.html` in a browser.
 4. Tick the acknowledgement, choose Bitcoin or Litecoin, paste the phrase, press **Get the zpub**.
    The phrase is wiped from the field as soon as the key is derived.
@@ -84,11 +72,47 @@ address #0. After the first payment, check that the money shows up in the wallet
 it is not lost: restore the same phrase in Electrum or Sparrow, which see every address of the
 account (raise their gap limit to 200 if many invoices went unpaid).
 
+## Check the file
+
+A hash check has two halves: computing the hash of the file you have, and knowing what it should
+be. Neither should rest on this repository alone.
+
+Compute the hash with the system's own command. Nothing to install, and the file goes nowhere:
+
+- macOS: `shasum -a 256 index.html`
+- Linux: `sha256sum index.html`
+- Windows: `certutil -hashfile index.html SHA256`
+
+Or upload the file to [VirusTotal](https://www.virustotal.com/), which shows its SHA-256 on the
+Details tab. `index.html` is public and holds nothing secret, so uploading it is fine. Never upload
+anything that has your phrase in it.
+
+The expected value is in [`SHA256SUMS`](SHA256SUMS), but that file lives here too: whoever could
+swap `index.html` in this repository could swap it as well. The independent record is a Sigstore
+attestation. Every push to `main` runs [the build workflow](.github/workflows/build.yml) on GitHub
+Actions. It builds the page from source, fails if the result differs from the committed
+`index.html` by a single byte, and signs the statement "this SHA-256 was built by this workflow
+from this commit". The statement goes to Rekor, Sigstore's public transparency log, run by the
+OpenSSF (Linux Foundation) rather than by this project; entries can be added but never changed or
+removed. To check it:
+
+- with the [GitHub CLI](https://cli.github.com/):
+  ```bash
+  gh attestation verify index.html --repo draftpin/zpub-tool
+  ```
+- or by hand: search for `sha256:<the hash>` at <https://search.sigstore.dev/>. The entry's
+  certificate must name the repository `draftpin/zpub-tool`, the workflow
+  `.github/workflows/build.yml` and a commit on `main`. The repository's
+  [attestations page](https://github.com/draftpin/zpub-tool/attestations) lists the same records.
+
+What this proves: the file was built in public from a commit whose source anyone can read, and
+nothing changed it after the build. A new version, honest or not, cannot appear without a new
+commit in the history and a new entry in the log.
+
 ## Build and verify
 
 The page is built from source by bundling `src/app.js` and the libraries it imports into one
-inline script in `src/page.html`. The hash-check page, `verify.html`, is built the same way from
-`src/verify.js` and `src/verify.html`:
+inline script in `src/page.html`:
 
 ```bash
 npm ci

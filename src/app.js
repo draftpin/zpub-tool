@@ -8,8 +8,8 @@ const REPO = 'https://github.com/draftpin/zpub-tool';
 // Where GitHub Pages serves this repository. A page there is the repository's index.html: only
 // people with write access to the repository can change what GitHub serves at this address.
 const PAGES = { origin: 'https://draftpin.github.io', path: '/zpub-tool/' };
-// A separate page that hashes a downloaded index.html on the device and compares it with SHA256SUMS.
-const VERIFY = PAGES.origin + PAGES.path + 'verify.html';
+// How to check a downloaded copy: README section with the commands and the Sigstore attestation.
+const HOWTO = REPO + '#check-the-file';
 
 const T = {
   ru: {
@@ -33,7 +33,7 @@ const T = {
     offline: 'Интернет на устройстве выключен — так и нужно.',
     honest: 'Эти проверки сами по себе не доказывают подлинность: поддельная страница могла бы показать такие же галочки. Ориентируйтесь на адрес в строке браузера — только https://draftpin.github.io/zpub-tool/ — или на файл, хеш которого вы сверили.',
     repo: 'Исходный код и SHA256SUMS',
-    verify: 'Проверить хеш скачанного файла',
+    verify: 'Как проверить скачанный файл',
     ack: 'Я понимаю риск и ввожу свою фразу на своём устройстве',
     coin: 'Монета',
     phrase: 'Сид-фраза (12 или 24 слова)',
@@ -82,7 +82,7 @@ const T = {
     offline: 'This device is offline, as it should be.',
     honest: 'These checks do not prove the page genuine on their own: a fake could draw the same ticks. The address bar decides. Trust only https://draftpin.github.io/zpub-tool/ or a file whose hash you checked.',
     repo: 'Source code and SHA256SUMS',
-    verify: 'Check a downloaded file\'s hash',
+    verify: 'How to check a downloaded file',
     ack: 'I understand the risk and I am typing my own phrase on my own device',
     coin: 'Coin',
     phrase: 'Seed phrase (12 or 24 words)',
@@ -127,7 +127,7 @@ function render() {
     <section class="card warn"><h2>⚠ ${esc(t.warnTitle)}</h2><ul>${t.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       <h2 style="margin-top:14px;color:var(--ink)">${esc(t.checks)}</h2>
       <ul class="checks"><li id="chkSrc"></li><li id="chkCsp"></li><li id="net"></li></ul>
-      <p class="note">${esc(t.honest)} <a href="${REPO}" target="_blank" rel="noopener noreferrer">${esc(t.repo)} ↗</a> · <a href="${VERIFY}" target="_blank" rel="noopener noreferrer">${esc(t.verify)} ↗</a></p>
+      <p class="note">${esc(t.honest)} <a href="${REPO}" target="_blank" rel="noopener noreferrer">${esc(t.repo)} ↗</a> · <a href="${HOWTO}" target="_blank" rel="noopener noreferrer">${esc(t.verify)} ↗</a></p>
       <label class="ack"><input type="checkbox" id="ack"> <span>${esc(t.ack)}</span></label></section>
     <section class="card"><fieldset id="form" disabled>
       <div class="row"><span class="k">${esc(t.coin)}</span><div class="seg" id="coin">${Object.entries(COINS).map(([k, c]) => `<button data-c="${k}" class="${k === coin ? 'on' : ''}">${esc(c.name)}</button>`).join('')}</div></div>
