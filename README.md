@@ -25,6 +25,26 @@ money, the downloaded file opened offline is the safer way.
 - The zpub you get is not a secret in the sense the phrase is, but it reveals every address and
   the whole history of that account. Give it only to your own gateway.
 
+## The checks on the page
+
+Before the form opens, the page shows three checks, and closes the form if either of the first two
+fails:
+
+- **Where it came from**, by its own address: GitHub Pages of this repository
+  (`https://draftpin.github.io/zpub-tool/`), a copy on this computer (a file or localhost: check
+  its hash), or anywhere else - then it refuses to take a phrase.
+- **That it has no network**: it makes a test request to an address in the `.invalid` domain
+  (which never resolves, so nothing could go out even without the policy) and passes only if the
+  browser reports refusing it under the page's Content-Security-Policy.
+- **Whether the device is online**, as a reminder to go offline.
+
+A page cannot prove itself genuine: a fake could draw the same green ticks. What the ticks are
+good for is catching an honest mistake (a stale or modified copy, a policy that went missing).
+What actually guarantees the page is the address bar - GitHub serves `draftpin.github.io` only
+from this repository, and only people with write access to it can change what is there - or, for a
+downloaded file, its SHA-256 against [`SHA256SUMS`](SHA256SUMS), which a deterministic build from
+the source reproduces.
+
 ## Use
 
 1. Download [`index.html`](index.html) (the raw file) and [`SHA256SUMS`](SHA256SUMS).

@@ -4,6 +4,11 @@
 
 import { COINS, checkMnemonic, deriveAccount } from './derive.js';
 
+const REPO = 'https://github.com/draftpin/zpub-tool';
+// Where GitHub Pages serves this repository. A page there is the repository's index.html: only
+// people with write access to the repository can change what GitHub serves at this address.
+const PAGES = { origin: 'https://draftpin.github.io', path: '/zpub-tool/' };
+
 const T = {
   ru: {
     title: 'Seed → zpub',
@@ -15,8 +20,17 @@ const T = {
       'Получившийся zpub не позволяет тратить деньги, но по нему видно все адреса и весь баланс этого счёта. Давайте его только своему платёжному шлюзу.',
       'Закончив, закройте вкладку.',
     ],
-    online: 'Интернет включён. Безопаснее отключить его, прежде чем вводить фразу.',
-    offline: 'Интернет выключен — так и нужно.',
+    checks: 'Проверки',
+    srcPages: 'Открыта с GitHub Pages: адрес draftpin.github.io/zpub-tool/ — это index.html из репозитория, изменить его могут только владельцы репозитория.',
+    srcLocal: 'Открыта копия с этого компьютера. Убедитесь, что SHA-256 файла совпадает с SHA256SUMS в репозитории.',
+    srcOther: host => `Эта копия открыта с ${host} — не с GitHub Pages репозитория и не с диска. Не вводите сюда фразу.`,
+    netBlocked: 'Сеть для страницы закрыта: браузер заблокировал пробный запрос по её политике безопасности (CSP).',
+    netOpen: 'Не удалось подтвердить, что сеть закрыта: пробный запрос не был заблокирован политикой безопасности. Не вводите сюда фразу.',
+    netWait: 'Проверяю, закрыта ли сеть для страницы…',
+    online: 'Интернет на устройстве включён. Страница в сеть не ходит, но надёжнее отключить его перед вводом фразы.',
+    offline: 'Интернет на устройстве выключен — так и нужно.',
+    honest: 'Эти проверки не доказывают подлинность сами по себе: поддельная страница могла бы нарисовать такие же галочки. Решает адрес в строке браузера — только https://draftpin.github.io/zpub-tool/ или файл, хеш которого вы сверили.',
+    repo: 'Исходный код и SHA256SUMS',
     ack: 'Я понимаю риск и ввожу свою фразу на своём устройстве',
     coin: 'Монета',
     phrase: 'Сид-фраза (12 или 24 слова)',
@@ -42,7 +56,7 @@ const T = {
     compare: coin => `Адрес №0 должен совпасть с адресом получения ${coin} в вашем кошельке. Если не совпадает — фраза, пароль или номер счёта не те, и этот zpub давать шлюзу нельзя.`,
     trust: 'Шлюз будет выдавать каждому счёту свой адрес: №1, №2 и дальше. Некоторые кошельки (например, Trust Wallet) показывают только адрес №0 — после первого платежа проверьте, что деньги видны. Если не видны, они не потеряны: восстановите эту же фразу в Electrum или Sparrow, там видны все адреса.',
     cleared: 'Фраза и пароль стёрты из полей.',
-    footer: 'Работает без сети. Код: src/derive.js и src/app.js в репозитории.',
+    footer: 'Работает без сети. Код: src/derive.js и src/app.js в репозитории',
   },
   en: {
     title: 'Seed → zpub',
@@ -54,8 +68,17 @@ const T = {
       'The zpub you get cannot spend, but it shows every address and the whole balance of this account. Give it to your own payment gateway only.',
       'Close the tab when you are done.',
     ],
-    online: 'You are online. It is safer to go offline before typing the phrase.',
-    offline: 'You are offline - as you should be.',
+    checks: 'Checks',
+    srcPages: 'Served by GitHub Pages at draftpin.github.io/zpub-tool/ - the repository\'s own index.html, which only people with write access to the repository can change.',
+    srcLocal: 'A copy on this computer. Make sure the file\'s SHA-256 matches SHA256SUMS in the repository.',
+    srcOther: host => `This copy is served from ${host} - not the repository's GitHub Pages and not your disk. Do not type a phrase here.`,
+    netBlocked: 'The page has no network: the browser blocked a test request under the page\'s security policy (CSP).',
+    netOpen: 'Could not confirm the page has no network: a test request was not blocked by its security policy. Do not type a phrase here.',
+    netWait: 'Checking that the page has no network…',
+    online: 'This device is online. The page does not use the network, but going offline before typing the phrase is safer.',
+    offline: 'This device is offline - as it should be.',
+    honest: 'These checks do not prove the page genuine on their own: a fake could draw the same ticks. What decides is the address bar - only https://draftpin.github.io/zpub-tool/ or a file whose hash you checked.',
+    repo: 'Source code and SHA256SUMS',
     ack: 'I understand the risk and I am typing my own phrase on my own device',
     coin: 'Coin',
     phrase: 'Seed phrase (12 or 24 words)',
@@ -81,7 +104,7 @@ const T = {
     compare: coin => `Address #0 must be your wallet's ${coin} receiving address. If it is not, the phrase, passphrase or account number is not the one, and this zpub must not go to the gateway.`,
     trust: 'The gateway will give every invoice an address of its own: #1, #2 and on. Some wallets (Trust Wallet, for one) show only address #0 - after the first payment, check the money shows up. If it does not, it is not lost: restore the same phrase in Electrum or Sparrow, which see every address.',
     cleared: 'The phrase and passphrase were wiped from the fields.',
-    footer: 'Works offline. Code: src/derive.js and src/app.js in the repository.',
+    footer: 'Works offline. Code: src/derive.js and src/app.js in the repository',
   },
 };
 
@@ -98,7 +121,9 @@ function render() {
     <header><h1>${esc(t.title)}</h1>
       <div class="seg lang" id="lang"><button data-l="ru" class="${lang === 'ru' ? 'on' : ''}">RU</button><button data-l="en" class="${lang === 'en' ? 'on' : ''}">EN</button></div></header>
     <section class="card warn"><h2>⚠ ${esc(t.warnTitle)}</h2><ul>${t.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
-      <div class="net" id="net"></div>
+      <h2 style="margin-top:14px;color:var(--ink)">${esc(t.checks)}</h2>
+      <ul class="checks"><li id="chkSrc"></li><li id="chkCsp"></li><li id="net"></li></ul>
+      <p class="note">${esc(t.honest)} <a href="${REPO}" target="_blank" rel="noopener noreferrer">${esc(t.repo)} ↗</a></p>
       <label class="ack"><input type="checkbox" id="ack"> <span>${esc(t.ack)}</span></label></section>
     <section class="card"><fieldset id="form" disabled>
       <div class="row"><span class="k">${esc(t.coin)}</span><div class="seg" id="coin">${Object.entries(COINS).map(([k, c]) => `<button data-c="${k}" class="${k === coin ? 'on' : ''}">${esc(c.name)}</button>`).join('')}</div></div>
@@ -113,17 +138,60 @@ function render() {
       <div id="err"></div>
     </fieldset></section>
     <section class="card" id="res" hidden></section>
-    <footer>${esc(t.footer)}</footer>`;
+    <footer>${esc(t.footer)}: <a href="${REPO}" target="_blank" rel="noopener noreferrer">github.com/draftpin/zpub-tool</a></footer>`;
   wire();
   network();
+  source();
+  csp();
   if (result) showResult();
 }
 
+const mark = (el, state, text) => { el.className = state; el.textContent = text; };
+
 function network() {
   const t = T[lang];
-  const el = $('#net');
-  el.className = 'net ' + (navigator.onLine ? 'on' : 'off');
-  el.textContent = navigator.onLine ? t.online : t.offline;
+  mark($('#net'), navigator.onLine ? 'warn' : 'ok', navigator.onLine ? t.online : t.offline);
+}
+
+// Where this copy came from, as the browser sees it.
+function source() {
+  const t = T[lang];
+  const el = $('#chkSrc');
+  if (location.origin === PAGES.origin && location.pathname.startsWith(PAGES.path)) mark(el, 'ok', t.srcPages);
+  else if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) mark(el, 'warn', t.srcLocal);
+  else { mark(el, 'bad', t.srcOther(location.host || location.href)); lock(); }
+}
+
+// A failed check closes the form: no phrase goes into a copy that is not what it should be.
+function lock() {
+  $('#ack').checked = false;
+  $('#ack').disabled = true;
+  $('#form').disabled = true;
+}
+
+// A request the page's CSP must refuse before it leaves the browser. The address is in the .invalid
+// domain, which never resolves, so even a copy without the CSP would send nothing anywhere: it
+// would just fail without the browser reporting a policy violation, and the check says so.
+const PROBE = 'https://csp-check.invalid/';
+let cspResult = null;
+async function probe() {
+  let violated = false;
+  const seen = e => { if (String(e.blockedURI).startsWith(PROBE)) violated = true; };
+  addEventListener('securitypolicyviolation', seen);
+  let went = false;
+  try { await fetch(PROBE, { mode: 'no-cors', cache: 'no-store' }); went = true; } catch { /* refused or failed */ }
+  await new Promise(r => setTimeout(r, 50));       // the violation event comes on its own task
+  removeEventListener('securitypolicyviolation', seen);
+  return violated && !went;
+}
+async function csp() {
+  const t = T[lang];
+  const el = $('#chkCsp');
+  if (cspResult === null) { mark(el, 'wait', t.netWait); cspResult = await probe(); }
+  if ($('#chkCsp') !== el) return;
+  mark(el, cspResult ? 'ok' : 'bad', cspResult ? t.netBlocked : t.netOpen);
+  if (!cspResult) lock();
+  else if ($('#ack').checked) $('#form').disabled = false;   // ticked before the check finished
 }
 
 function liveCheck() {
@@ -176,7 +244,11 @@ function wire() {
     // The phrase is not carried over a re-render on purpose: switching language wipes it.
     lang = b.dataset.l; render();
   };
-  $('#ack').onchange = e => { $('#form').disabled = !e.target.checked; if (e.target.checked) $('#phrase').focus(); };
+  $('#ack').onchange = e => {
+    const open = e.target.checked && cspResult === true;
+    $('#form').disabled = !open;
+    if (open) $('#phrase').focus();
+  };
   $('#coin').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
