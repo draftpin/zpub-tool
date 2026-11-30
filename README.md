@@ -1,27 +1,27 @@
 # Seed → zpub
 
-A single offline HTML page that turns a BIP39 seed phrase into the **zpub** of a BIP84 (native
+A single offline HTML page that turns a BIP39 seed phrase into the zpub of a BIP84 (native
 segwit) Bitcoin or Litecoin account, together with the account's first receiving addresses.
 
 A zpub is what a non-custodial payment gateway needs to give every invoice an address of its
 own. It can see the account's addresses and balance but cannot spend. Some wallets, Trust Wallet
-among them, never show the zpub, only the phrase; this page fills that gap.
+among them, never show the zpub, only the phrase. This page computes it from the phrase.
 
-**Online:** <https://draftpin.github.io/zpub-tool/> - the same `index.html`, served by GitHub
-Pages from this repository. Convenient, but read the warning below: for a phrase that guards real
-money, the downloaded file opened offline is the safer way.
+Online copy: <https://draftpin.github.io/zpub-tool/>, the same `index.html` served by GitHub
+Pages from this repository. It is convenient, but read the warning below: for a phrase that guards
+real money, the downloaded file opened offline is the safer way.
 
-## ⚠ Read this first
+## Read this first
 
 - **A seed phrase is full access to your money.** Whoever sees it can take it. Never type it into a
   website you do not control, never send it to anyone.
-- This page **cannot send anything anywhere**. Its Content-Security-Policy is
+- This page cannot send anything anywhere. Its Content-Security-Policy is
   `default-src 'none'`: the browser refuses every network request it makes (fetch, images, forms,
   frames, everything), and the only script allowed to run is its own inline one, pinned by hash.
   Nothing is stored either: no cookies, no localStorage.
-- Even so, the safe way is **offline**: download the file, check its hash, turn the network off,
+- Even so, the safe way is offline: download the file, check its hash, turn the network off,
   open the file from disk, close the tab when done. Use a hosted copy only if you trust whoever
-  hosts it - a page that looks the same can be swapped for one that is not.
+  hosts it. A page that looks the same can be swapped for one that is not.
 - The zpub you get is not a secret in the sense the phrase is, but it reveals every address and
   the whole history of that account. Give it only to your own gateway.
 
@@ -30,20 +30,20 @@ money, the downloaded file opened offline is the safer way.
 Before the form opens, the page shows three checks, and closes the form if either of the first two
 fails:
 
-- **Where it came from**, by its own address: GitHub Pages of this repository
-  (`https://draftpin.github.io/zpub-tool/`), a copy on this computer (a file or localhost: check
-  its hash), or anywhere else - then it refuses to take a phrase.
-- **That it has no network**: it makes a test request to an address in the `.invalid` domain
-  (which never resolves, so nothing could go out even without the policy) and passes only if the
-  browser reports refusing it under the page's Content-Security-Policy.
-- **Whether the device is online**, as a reminder to go offline.
+- Where it came from, by its own address: GitHub Pages of this repository
+  (`https://draftpin.github.io/zpub-tool/`), a copy on this computer (a file or localhost, so
+  check its hash), or anywhere else, in which case it refuses to take a phrase.
+- That it has no network. It makes a test request to an address in the `.invalid` domain (which
+  never resolves, so nothing could go out even without the policy) and passes only if the browser
+  reports refusing it under the page's Content-Security-Policy.
+- Whether the device is online, as a reminder to go offline.
 
 A page cannot prove itself genuine: a fake could draw the same green ticks. What the ticks are
 good for is catching an honest mistake (a stale or modified copy, a policy that went missing).
-What actually guarantees the page is the address bar - GitHub serves `draftpin.github.io` only
-from this repository, and only people with write access to it can change what is there - or, for a
-downloaded file, its SHA-256 against [`SHA256SUMS`](SHA256SUMS), which a deterministic build from
-the source reproduces.
+The guarantee is the address bar. GitHub serves `draftpin.github.io` only from this repository,
+and only people with write access to it can change what is there. For a downloaded file, the
+guarantee is its SHA-256 against [`SHA256SUMS`](SHA256SUMS), which a deterministic build from the
+source reproduces.
 
 ## Use
 
@@ -87,7 +87,7 @@ npm run build
 ```
 
 The build is deterministic (exact versions, `package-lock.json`, no minification), so the
-`SHA256SUMS` it writes must match the committed one - which is how you know the committed
+`SHA256SUMS` it writes must match the committed one. That is how you know the committed
 `index.html` is this source and nothing else.
 
 All the cryptography comes from [`@scure/bip39`](https://github.com/paulmillr/scure-bip39),
