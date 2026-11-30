@@ -52,10 +52,19 @@ and it loads no other file. `src/` is only the source it is built from (see
 [Build and verify](#build-and-verify)).
 
 1. Download [`index.html`](index.html) (the raw file) and [`SHA256SUMS`](SHA256SUMS).
-2. Check the hash:
-   ```bash
-   shasum -a 256 -c SHA256SUMS
-   ```
+2. Check that the file's SHA-256 matches [`SHA256SUMS`](SHA256SUMS). Either open
+   <https://draftpin.github.io/zpub-tool/verify.html> and choose the file (it is hashed in the
+   browser and not uploaded anywhere), or use the system's own command and compare by eye:
+   - macOS: `shasum -a 256 index.html`
+   - Linux: `sha256sum index.html`
+   - Windows: `certutil -hashfile index.html SHA256`
+
+   With `SHA256SUMS` next to the file, `shasum -a 256 -c SHA256SUMS` (macOS) or
+   `sha256sum -c SHA256SUMS` (Linux) compares for you.
+
+   The check catches a swapped or damaged copy (from another site, a chat, a changed disk). The
+   verify page lives in this repository too, so it cannot catch the repository itself being
+   swapped. For that, rebuild from source (below) and compare.
 3. Disconnect from the network and open `index.html` in a browser.
 4. Tick the acknowledgement, choose Bitcoin or Litecoin, paste the phrase, press **Get the zpub**.
    The phrase is wiped from the field as soon as the key is derived.
@@ -78,7 +87,8 @@ account (raise their gap limit to 200 if many invoices went unpaid).
 ## Build and verify
 
 The page is built from source by bundling `src/app.js` and the libraries it imports into one
-inline script in `src/page.html`:
+inline script in `src/page.html`. The hash-check page, `verify.html`, is built the same way from
+`src/verify.js` and `src/verify.html`:
 
 ```bash
 npm ci

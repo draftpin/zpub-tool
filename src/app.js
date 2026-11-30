@@ -8,29 +8,32 @@ const REPO = 'https://github.com/draftpin/zpub-tool';
 // Where GitHub Pages serves this repository. A page there is the repository's index.html: only
 // people with write access to the repository can change what GitHub serves at this address.
 const PAGES = { origin: 'https://draftpin.github.io', path: '/zpub-tool/' };
+// A separate page that hashes a downloaded index.html on the device and compares it with SHA256SUMS.
+const VERIFY = PAGES.origin + PAGES.path + 'verify.html';
 
 const T = {
   ru: {
     title: 'Seed → zpub',
     warnTitle: 'Прочитайте, прежде чем вводить фразу',
     warn: [
-      'Сид-фраза — это полный доступ к вашим деньгам. Кто её увидел, тот может их забрать. Не вводите её на сайтах и не отправляйте никому, даже «поддержке».',
-      'Эта страница ничего никуда не отправляет: браузеру запрещено пускать её в сеть (Content-Security-Policy), а её исходный код открыт.',
-      'Надёжнее всего — скачать файл index.html из репозитория, сверить его SHA-256 с README, выключить интернет и открыть файл с диска. Пользуйтесь онлайн-версией, только если доверяете тому, кто её выложил.',
-      'Получившийся zpub не позволяет тратить деньги, но по нему видно все адреса и весь баланс этого счёта. Давайте его только своему платёжному шлюзу.',
+      'Сид-фраза даёт полный доступ к вашим средствам. Любой, кто её увидел, может их забрать. Не вводите её на сайтах и не передавайте никому — даже «поддержке».',
+      'Эта страница ничего никуда не отправляет: браузер не даёт ей делать сетевые запросы (Content-Security-Policy), а исходный код открыт.',
+      'Надёжнее всего — скачать index.html из репозитория, сверить его SHA-256 с файлом SHA256SUMS, отключить интернет и открыть файл с диска. Онлайн-версией пользуйтесь, только если доверяете тому, кто её разместил.',
+      'Полученный zpub не позволяет тратить средства, но по нему видны все адреса и баланс счёта. Передавайте его только своему платёжному шлюзу.',
       'Закончив, закройте вкладку.',
     ],
     checks: 'Проверки',
-    srcPages: 'Открыта с GitHub Pages, с адреса draftpin.github.io/zpub-tool/. Там лежит index.html из репозитория, и изменить его могут только владельцы репозитория.',
+    srcPages: 'Страница открыта с GitHub Pages по адресу draftpin.github.io/zpub-tool/. Там размещён index.html из репозитория; изменить его могут только владельцы репозитория.',
     srcLocal: 'Открыта копия с этого компьютера. Убедитесь, что SHA-256 файла совпадает с SHA256SUMS в репозитории.',
     srcOther: host => `Эта копия открыта с ${host} — не с GitHub Pages репозитория и не с диска. Не вводите сюда фразу.`,
-    netBlocked: 'Сеть для страницы закрыта: браузер заблокировал пробный запрос по её политике безопасности (CSP).',
-    netOpen: 'Не удалось подтвердить, что сеть закрыта: пробный запрос не был заблокирован политикой безопасности. Не вводите сюда фразу.',
-    netWait: 'Проверяю, закрыта ли сеть для страницы…',
-    online: 'Интернет на устройстве включён. Страница в сеть не ходит, но надёжнее отключить его перед вводом фразы.',
+    netBlocked: 'Сетевые запросы страницы заблокированы: браузер отклонил пробный запрос согласно политике безопасности (CSP).',
+    netOpen: 'Не удалось подтвердить, что сетевые запросы заблокированы: пробный запрос не был отклонён политикой безопасности. Не вводите сюда фразу.',
+    netWait: 'Проверяю, заблокированы ли сетевые запросы для страницы…',
+    online: 'Интернет на устройстве включён. Страница в сеть не обращается, но перед вводом фразы надёжнее его отключить.',
     offline: 'Интернет на устройстве выключен — так и нужно.',
-    honest: 'Эти проверки не доказывают подлинность сами по себе: поддельная страница могла бы нарисовать такие же галочки. Решает адрес в строке браузера — только https://draftpin.github.io/zpub-tool/ или файл, хеш которого вы сверили.',
+    honest: 'Эти проверки сами по себе не доказывают подлинность: поддельная страница могла бы показать такие же галочки. Ориентируйтесь на адрес в строке браузера — только https://draftpin.github.io/zpub-tool/ — или на файл, хеш которого вы сверили.',
     repo: 'Исходный код и SHA256SUMS',
+    verify: 'Проверить хеш скачанного файла',
     ack: 'Я понимаю риск и ввожу свою фразу на своём устройстве',
     coin: 'Монета',
     phrase: 'Сид-фраза (12 или 24 слова)',
@@ -62,10 +65,10 @@ const T = {
     title: 'Seed → zpub',
     warnTitle: 'Read this before you type your phrase',
     warn: [
-      'A seed phrase is full access to your money. Whoever sees it can take it. Never type it into a website or send it to anyone, "support" included.',
+      'A seed phrase is full access to your money. Anyone who sees it can take it. Never type it into a website or send it to anyone, "support" included.',
       'This page sends nothing anywhere: the browser is told not to let it make any network request (Content-Security-Policy), and its source is open.',
-      'Safest: download index.html from the repository, check its SHA-256 against the README, turn the network off and open the file from disk. Use an online copy only if you trust whoever put it there.',
-      'The zpub you get cannot spend, but it shows every address and the whole balance of this account. Give it to your own payment gateway only.',
+      'Safest: download index.html from the repository, check its SHA-256 against SHA256SUMS, turn the network off and open the file from disk. Use an online copy only if you trust whoever put it there.',
+      'The zpub you get cannot spend, but it shows every address and the balance of this account. Give it to your own payment gateway only.',
       'Close the tab when you are done.',
     ],
     checks: 'Checks',
@@ -79,6 +82,7 @@ const T = {
     offline: 'This device is offline, as it should be.',
     honest: 'These checks do not prove the page genuine on their own: a fake could draw the same ticks. The address bar decides. Trust only https://draftpin.github.io/zpub-tool/ or a file whose hash you checked.',
     repo: 'Source code and SHA256SUMS',
+    verify: 'Check a downloaded file\'s hash',
     ack: 'I understand the risk and I am typing my own phrase on my own device',
     coin: 'Coin',
     phrase: 'Seed phrase (12 or 24 words)',
@@ -123,7 +127,7 @@ function render() {
     <section class="card warn"><h2>⚠ ${esc(t.warnTitle)}</h2><ul>${t.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       <h2 style="margin-top:14px;color:var(--ink)">${esc(t.checks)}</h2>
       <ul class="checks"><li id="chkSrc"></li><li id="chkCsp"></li><li id="net"></li></ul>
-      <p class="note">${esc(t.honest)} <a href="${REPO}" target="_blank" rel="noopener noreferrer">${esc(t.repo)} ↗</a></p>
+      <p class="note">${esc(t.honest)} <a href="${REPO}" target="_blank" rel="noopener noreferrer">${esc(t.repo)} ↗</a> · <a href="${VERIFY}" target="_blank" rel="noopener noreferrer">${esc(t.verify)} ↗</a></p>
       <label class="ack"><input type="checkbox" id="ack"> <span>${esc(t.ack)}</span></label></section>
     <section class="card"><fieldset id="form" disabled>
       <div class="row"><span class="k">${esc(t.coin)}</span><div class="seg" id="coin">${Object.entries(COINS).map(([k, c]) => `<button data-c="${k}" class="${k === coin ? 'on' : ''}">${esc(c.name)}</button>`).join('')}</div></div>
