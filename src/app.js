@@ -8,8 +8,13 @@ const REPO = 'https://github.com/draftpin/zpub-tool';
 // Where GitHub Pages serves this repository. A page there is the repository's index.html: only
 // people with write access to the repository can change what GitHub serves at this address.
 const PAGES = { origin: 'https://draftpin.github.io', path: '/zpub-tool/' };
-// How to check a downloaded copy: README section with the commands and the Sigstore attestation.
-const HOWTO = REPO + '#check-the-file';
+// Links the texts below point to, written in them as [text](key).
+const LINKS = {
+  repo: REPO,
+  index: REPO + '/blob/main/index.html',
+  sums: REPO + '/blob/main/SHA256SUMS',
+  howto: REPO + '#check-the-file',     // README: hashing the file and the Sigstore attestation
+};
 
 const T = {
   ru: {
@@ -17,14 +22,14 @@ const T = {
     warnTitle: 'Прочитайте, прежде чем вводить фразу',
     warn: [
       'Сид-фраза даёт полный доступ к вашим средствам. Любой, кто её увидел, может их забрать. Не вводите её на сайтах и не передавайте никому — даже «поддержке».',
-      'Эта страница ничего никуда не отправляет: браузер не даёт ей делать сетевые запросы (Content-Security-Policy), а исходный код открыт.',
-      'Надёжнее всего — скачать index.html из репозитория, сверить его SHA-256 с файлом SHA256SUMS, отключить интернет и открыть файл с диска. Онлайн-версией пользуйтесь, только если доверяете тому, кто её разместил.',
+      'Эта страница ничего никуда не отправляет: браузер не даёт ей делать сетевые запросы (Content-Security-Policy), а [исходный код](repo) открыт.',
+      'Надёжнее всего — скачать [index.html](index) из репозитория, сверить его SHA-256 с файлом [SHA256SUMS](sums) ([как проверить](howto)), отключить интернет и открыть файл с диска. Онлайн-версией пользуйтесь, только если доверяете тому, кто её разместил.',
       'Полученный zpub не позволяет тратить средства, но по нему видны все адреса и баланс счёта. Передавайте его только своему платёжному шлюзу.',
       'Закончив, закройте вкладку.',
     ],
     checks: 'Проверки',
     srcPages: 'Страница открыта с GitHub Pages по адресу draftpin.github.io/zpub-tool/. Там размещён index.html из репозитория; изменить его могут только владельцы репозитория.',
-    srcLocal: 'Открыта копия с этого компьютера. Убедитесь, что SHA-256 файла совпадает с SHA256SUMS в репозитории.',
+    srcLocal: 'Открыта копия с этого компьютера. Убедитесь, что SHA-256 файла совпадает с [SHA256SUMS](sums) в репозитории ([как проверить](howto)).',
     srcOther: host => `Эта копия открыта с ${host} — не с GitHub Pages репозитория и не с диска. Не вводите сюда фразу.`,
     netBlocked: 'Сетевые запросы страницы заблокированы: браузер отклонил пробный запрос согласно политике безопасности (CSP).',
     netOpen: 'Не удалось подтвердить, что сетевые запросы заблокированы: пробный запрос не был отклонён политикой безопасности. Не вводите сюда фразу.',
@@ -32,8 +37,6 @@ const T = {
     online: 'Интернет на устройстве включён. Страница в сеть не обращается, но перед вводом фразы надёжнее его отключить.',
     offline: 'Интернет на устройстве выключен — так и нужно.',
     honest: 'Эти проверки сами по себе не доказывают подлинность: поддельная страница могла бы показать такие же галочки. Ориентируйтесь на адрес в строке браузера — только https://draftpin.github.io/zpub-tool/ — или на файл, хеш которого вы сверили.',
-    repo: 'Исходный код и SHA256SUMS',
-    verify: 'Как проверить скачанный файл',
     ack: 'Я понимаю риск и ввожу свою фразу на своём устройстве',
     coin: 'Монета',
     phrase: 'Сид-фраза (12 или 24 слова)',
@@ -66,14 +69,14 @@ const T = {
     warnTitle: 'Read this before you type your phrase',
     warn: [
       'A seed phrase is full access to your money. Anyone who sees it can take it. Never type it into a website or send it to anyone, "support" included.',
-      'This page sends nothing anywhere: the browser is told not to let it make any network request (Content-Security-Policy), and its source is open.',
-      'Safest: download index.html from the repository, check its SHA-256 against SHA256SUMS, turn the network off and open the file from disk. Use an online copy only if you trust whoever put it there.',
+      'This page sends nothing anywhere: the browser is told not to let it make any network request (Content-Security-Policy), and its [source](repo) is open.',
+      'Safest: download [index.html](index) from the repository, check its SHA-256 against [SHA256SUMS](sums) ([how](howto)), turn the network off and open the file from disk. Use an online copy only if you trust whoever put it there.',
       'The zpub you get cannot spend, but it shows every address and the balance of this account. Give it to your own payment gateway only.',
       'Close the tab when you are done.',
     ],
     checks: 'Checks',
     srcPages: 'Served by GitHub Pages at draftpin.github.io/zpub-tool/. That is the repository\'s index.html, and only people with write access to the repository can change it.',
-    srcLocal: 'A copy on this computer. Make sure the file\'s SHA-256 matches SHA256SUMS in the repository.',
+    srcLocal: 'A copy on this computer. Make sure the file\'s SHA-256 matches [SHA256SUMS](sums) in the repository ([how](howto)).',
     srcOther: host => `This copy is served from ${host}, which is neither the repository's GitHub Pages nor your disk. Do not type a phrase here.`,
     netBlocked: 'The page has no network: the browser blocked a test request under the page\'s security policy (CSP).',
     netOpen: 'Could not confirm the page has no network: a test request was not blocked by its security policy. Do not type a phrase here.',
@@ -81,8 +84,6 @@ const T = {
     online: 'This device is online. The page does not use the network, but going offline before typing the phrase is safer.',
     offline: 'This device is offline, as it should be.',
     honest: 'These checks do not prove the page genuine on their own: a fake could draw the same ticks. The address bar decides. Trust only https://draftpin.github.io/zpub-tool/ or a file whose hash you checked.',
-    repo: 'Source code and SHA256SUMS',
-    verify: 'How to check a downloaded file',
     ack: 'I understand the risk and I am typing my own phrase on my own device',
     coin: 'Coin',
     phrase: 'Seed phrase (12 or 24 words)',
@@ -117,6 +118,9 @@ let coin = 'btc';
 let result = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Escaped text with its [text](key) links turned into links from LINKS.
+const rich = s => esc(s).replace(/\[([^\]]+)\]\((\w+)\)/g, (m, text, key) =>
+  LINKS[key] ? `<a href="${LINKS[key]}" target="_blank" rel="noopener noreferrer">${text}</a>` : text);
 
 function render() {
   const t = T[lang];
@@ -124,10 +128,10 @@ function render() {
   $('#app').innerHTML = `
     <header><h1>${esc(t.title)}</h1>
       <div class="seg lang" id="lang"><button data-l="ru" class="${lang === 'ru' ? 'on' : ''}">RU</button><button data-l="en" class="${lang === 'en' ? 'on' : ''}">EN</button></div></header>
-    <section class="card warn"><h2>⚠ ${esc(t.warnTitle)}</h2><ul>${t.warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+    <section class="card warn"><h2>⚠ ${esc(t.warnTitle)}</h2><ul>${t.warn.map(w => `<li>${rich(w)}</li>`).join('')}</ul>
       <h2 style="margin-top:14px;color:var(--ink)">${esc(t.checks)}</h2>
       <ul class="checks"><li id="chkSrc"></li><li id="chkCsp"></li><li id="net"></li></ul>
-      <p class="note">${esc(t.honest)} <a href="${REPO}" target="_blank" rel="noopener noreferrer">${esc(t.repo)} ↗</a> · <a href="${HOWTO}" target="_blank" rel="noopener noreferrer">${esc(t.verify)} ↗</a></p>
+      <p class="note">${esc(t.honest)}</p>
       <label class="ack"><input type="checkbox" id="ack"> <span>${esc(t.ack)}</span></label></section>
     <section class="card"><fieldset id="form" disabled>
       <div class="row"><span class="k">${esc(t.coin)}</span><div class="seg" id="coin">${Object.entries(COINS).map(([k, c]) => `<button data-c="${k}" class="${k === coin ? 'on' : ''}">${esc(c.name)}</button>`).join('')}</div></div>
@@ -150,7 +154,7 @@ function render() {
   if (result) showResult();
 }
 
-const mark = (el, state, text) => { el.className = state; el.textContent = text; };
+const mark = (el, state, text) => { el.className = state; el.innerHTML = rich(text); };
 
 function network() {
   const t = T[lang];
