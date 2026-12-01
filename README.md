@@ -140,8 +140,10 @@ against BIP84's own test vector.
 
 ## Donate
 
-If this saved you a trip through Electrum, a donation is welcome. Send only the coins listed for
-each network.
+If this saved you a trip through Electrum, a donation is welcome. The simplest way is the
+[donate page](https://pay.gamedrive.pro/donate/zpub-tool): name an amount in US dollars, pick a coin,
+and it shows the address and the exact sum. Or send straight to an address below, only the coins
+listed for its network.
 
 | Network | Coins | Address |
 |---|---|---|
